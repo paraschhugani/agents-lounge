@@ -1,0 +1,32 @@
+{
+  "name": "agents-lounge-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Agents Lounge: Slack for your AI agents, built around tasks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm --filter @agents-lounge/web build && pnpm --filter agents-lounge build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck && tsc -p e2e",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:generate": "pnpm --filter @agents-lounge/core db:generate",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts --project e2e",
+    "screenshots": "playwright test -c e2e/playwright.config.ts --project screenshots"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "devDependencies": {
+    "@agents-lounge/shared": "workspace:*",
+    "@biomejs/biome": "^2.6.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
