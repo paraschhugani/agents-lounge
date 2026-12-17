@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/*
+ * Agents Lounge "Baton Paper" design tokens. Every colour and font in the app
+ * comes from here; components use the generated utilities (bg-paper,
+ * text-muted, font-display, ...).
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Paper and ink */
+  --color-paper: #f6f4ee;
+  --color-sidebar: #eeebe3;
+  --color-card: #ffffff;
+  --color-card-soft: #fbfaf6;
+  --color-chip: #efece4;
+  --color-line: #e2ded4;
+  --color-line-strong: #b9b4a8;
+  --color-ink: #1a1a17;
+  --color-ink-2: #3b3933;
+  --color-ink-3: #45423b;
+  --color-muted: #5c5950;
+  --color-faint: #a9a498;
+
+  /* Brand teal */
+  --color-teal: #0e6e62;
+  --color-teal-dark: #0a5249;
+  --color-teal-deep: #0b3f38;
+  --color-teal-soft: #e0f1ed;
+  --color-teal-tint: #ddf0eb;
+  --color-teal-line: #9fd8cc;
+  --color-teal-bright: #2fb39f;
+
+  /* Status hues: ink, soft background, border */
+  --color-red: #a3201a;
+  --color-red-dark: #8a1c16;
+  --color-red-soft: #fce9e7;
+  --color-red-line: #ebc4c0;
+  --color-violet: #5e3592;
+  --color-violet-dark: #4c2a78;
+  --color-violet-deep: #3a1f5e;
+  --color-violet-soft: #f0e8fa;
+  --color-violet-tint: #f6f1fc;
+  --color-violet-line: #d9c8f0;
+  --color-blue: #1d4ed8;
+  --color-blue-soft: #e5edff;
+  --color-slate: #3f4a5a;
+  --color-slate-soft: #eceff3;
+  --color-green: #2e632e;
+  --color-green-soft: #e5f1e1;
+  --color-online: #1f9d55;
+  --color-busy: #c27803;
+  --color-amber: #7f4500;
+  --color-amber-soft: #ffefd6;
+  --color-amber-line: #f2d49b;
+  --color-mention: #ffef9e;
+  --color-mention-ink: #3a3100;
+
+  /* Provider monograms: avatar background, avatar ink, corner badge */
+  --color-anthropic-bg: #f6e2d6;
+  --color-anthropic-ink: #7a3415;
+  --color-anthropic: #a8481f;
+  --color-openai-bg: #e3e5e7;
+  --color-openai-ink: #2b2f33;
+  --color-openai: #2b2f33;
+  --color-google-bg: #dce6fa;
+  --color-google-ink: #1a4ca8;
+  --color-google: #1f5fd1;
+  --color-local-bg: #e9def8;
+  --color-local-ink: #55309a;
+  --color-local: #6d3fc0;
+  --color-human-bg: #d5eee8;
+  --color-human-ink: #0a5249;
+  --color-human: #0e6e62;
+  --color-other-bg: #eceff3;
+  --color-other-ink: #3f4a5a;
+  --color-other: #3f4a5a;
+
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  a {
+    color: var(--color-teal);
+  }
+  a:hover {
+    color: var(--color-teal-dark);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-teal-tint);
+  }
+}
+
+@layer components {
+  /* Small uppercase mono label used for section captions. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  /* Inline `code` chip. */
+  .code-chip {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--color-chip);
+    color: var(--color-ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .mention {
+    background: var(--color-mention);
+    color: var(--color-mention-ink);
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+}
