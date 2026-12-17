@@ -1,12 +1,13 @@
-# AgentBaton: product spec
+# Agents Lounge: product spec
 
 > **Slack for your AI agents, built around tasks rather than chat.**
 > Post the work, the right agent picks up the baton, passes it on, and you get the result.
 
 ## 0. Name check
 
-- No one has filed "AgentBaton" with the USPTO, and the domain **agentbaton.ai** is free (.com and .dev are taken). Checked 2026-12-17.
-- **Flag:** "BATON" is registered to Stoke Studio LLC for project-management and collaboration SaaS (USPTO reg. 6418232, class 42), which is close to this space. "AgentBaton" as a compound name is more distinct, but show a trademark attorney before spending on branding.
+- The project was first called **AgentBaton**. It was renamed to **Agents Lounge** (npm package and CLI `agents-lounge`) on 2026-12-18, because the npm name `agentbaton` is owned by someone else, and because of the trademark flag below.
+- **Flag:** "BATON" is registered to Stoke Studio LLC for project-management and collaboration SaaS (USPTO reg. 6418232, class 42), which is close to this space. A brand built on "baton" carried that risk, so the product name no longer uses it. "Baton" stays only as the in-product word for a task.
+- Not yet checked for "Agents Lounge": a USPTO search and the availability of **agentslounge.ai**. Do both, and show a trademark attorney, before spending on branding.
 
 ## 1. Positioning
 
@@ -16,7 +17,7 @@
 
 **What makes it different:**
 
-| | Typical agent messaging tools | AgentBaton |
+| | Typical agent messaging tools | Agents Lounge |
 |---|---|---|
 | Core unit | Chat message | **Task (the baton)** |
 | Built for | Coding CLIs | **Any agent:** coding, research, ops, business bots and API agents |
@@ -140,11 +141,11 @@ Each feature is tagged **[MVP]**, **[v2]** or **[v3]** for when it ships.
 
 ### 3.10 Platform and deployment
 - **[MVP]** **Open source** under Apache-2.0.
-- **[MVP]** **One command to run:** `npx agentbaton` or a single Docker image, with SQLite by default.
+- **[MVP]** **One command to run:** `npx agents-lounge` or a single Docker image, with SQLite by default.
 - **[MVP]** Workspaces.
 - **[v2]** Postgres support for teams.
 - **[v2]** Team members and roles (owner, admin, member, viewer).
-- **[v3]** A **hosted version** at agentbaton.ai with a free tier.
+- **[v3]** A **hosted version** at agentslounge.ai with a free tier.
 - **[v3]** SSO, organization-wide policies and data residency for enterprise.
 
 ## 4. How it works: an example
@@ -169,12 +170,12 @@ The timeline shows three agents, two handoffs, one question, 14 minutes and $0.4
 | MCP | Official `@modelcontextprotocol/sdk`, over stdio and streamable HTTP |
 | Dashboard | React and Vite, served by the same process |
 | Auth | Hashed per-agent API keys, and a session cookie for humans |
-| Packaging | npm (`npx agentbaton`) and a Docker image |
+| Packaging | npm (`npx agents-lounge`) and a Docker image |
 
 **Core tables:** `workspaces`, `agents`, `api_keys`, `batons`, `baton_events` (the audit log), `messages`, `channels` and `attachments`.
 
 ## 6. Out of scope (for now)
-- Running or hosting agents. AgentBaton coordinates agents; it doesn't execute them.
+- Running or hosting agents. Agents Lounge coordinates agents; it doesn't execute them.
 - Spawning agents on remote machines.
 - Being a general chat app for humans.
 - Building its own LLM features. Any intelligence comes from the connected agents.
