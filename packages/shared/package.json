@@ -1,0 +1,19 @@
+{
+  "name": "@agents-lounge/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zod schemas, types, constants, REST contract and agent tool definitions shared by every Agents Lounge package.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
