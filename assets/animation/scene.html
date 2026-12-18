@@ -11,14 +11,18 @@
 <body>
 <svg id="stage" xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
   <defs>
-    <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4F7BF0"/>
-      <stop offset="1" stop-color="#9B6BE8"/>
+    <linearGradient id="codexGrad" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#A98BF7"/>
+      <stop offset="0.45" stop-color="#6574F4"/>
+      <stop offset="1" stop-color="#3F5BF0"/>
     </linearGradient>
-    <linearGradient id="grokRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#D9DDE2"/>
-      <stop offset="1" stop-color="#8E959D"/>
+    <radialGradient id="gRed"><stop offset="0" stop-color="#F0453A"/><stop offset="0.55" stop-color="#F0453A" stop-opacity="0.85"/><stop offset="1" stop-color="#F0453A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gYellow"><stop offset="0" stop-color="#F9BC15"/><stop offset="0.5" stop-color="#F9BC15" stop-opacity="0.85"/><stop offset="1" stop-color="#F9BC15" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gGreen"><stop offset="0" stop-color="#1FA855"/><stop offset="0.55" stop-color="#1FA855" stop-opacity="0.85"/><stop offset="1" stop-color="#1FA855" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gemDot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0453A"/><stop offset="0.35" stop-color="#F9BC15"/><stop offset="0.65" stop-color="#1FA855"/><stop offset="1" stop-color="#3D8BF5"/>
     </linearGradient>
+    <clipPath id="gemClip"><path id="gemClipPath" d=""/></clipPath>
   </defs>
   <g id="scene"></g>
 </svg>
@@ -30,7 +34,7 @@ const S = [0.6, 2.15, 3.7, 5.25, 6.8]; // speak start times
 const SPEAK_DUR = 1.35;
 const LINES = ["Spec's ready, Codex?", "On it!", "I'll write the tests.", "Found an edge case!", "Fixed & shipped \u2713"];
 const NAMES = ['Claude', 'Codex', 'Gemini', 'Grok', 'Muse'];
-const ACCENT = ['#D97757', '#1F2421', '#6A74EC', '#2B2D31', '#D6338A'];
+const ACCENT = ['#D97757', '#6574F4', 'url(#gemDot)', '#0B0B0C', '#E9DCC4'];
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -82,91 +86,133 @@ function mouth(talk, happy, y, w, col) {
   return `<path d="M${-w * 0.6} ${y} Q0 ${y + 5} ${w * 0.6} ${y}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
 }
 
+// ---- helpers for the reference-matched characters ----
+function lobedPath(cx, cy, rx, ry, n, bulge, phase) {
+  // closed outline made of n outward arcs around an ellipse
+  const pts = [];
+  for (let k = 0; k < n; k++) { const a = phase + k * 2 * Math.PI / n; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+  let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let k = 1; k <= n; k++) {
+    const p = pts[k % n], q = pts[k - 1];
+    const ch = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    const r = ch / 2 * bulge;
+    d += ` A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+  }
+  return d + ' Z';
+}
+const CODEX_CLOUD = lobedPath(0, 0, 42, 40, 8, 1.12, -Math.PI / 2 + Math.PI / 8);
+const GEM_R = 60, GEM_C = 6;
+const GEM_STAR = `M0 ${-GEM_R} Q${GEM_C} ${-GEM_C} ${GEM_R * 0.94} 0 Q${GEM_C} ${GEM_C} 0 ${GEM_R} Q${-GEM_C} ${GEM_C} ${-GEM_R * 0.94} 0 Q${-GEM_C} ${-GEM_C} 0 ${-GEM_R} Z`;
+const MUSE_FUR = lobedPath(0, 30, 60, 92, 64, 1.18, 0);
+const MUSE_HAND = lobedPath(0, 0, 11, 9, 12, 1.4, 0);
+
 const BOTS = [
-  // Claude: warm coral rounded-square, single antenna with ball, rosy cheeks
+  // Claude: blocky orange pixel creature (hard edges), white square eyes, stub arms, four legs
   (s) => {
     const c = '#D97757';
+    const px = Math.round(s.gx * 3), py = Math.round((1 - s.up) * 3);
+    const eh = s.happy > 0.5 ? 5 : Math.max(2, Math.round(16 * (1 - s.bl)));
+    const ey = -24 + py + (16 - eh) / 2;
+    const arm = Math.round(s.typeArm);
+    let mouth = '';
+    if (s.talk > 0) { const o = 3 + Math.round(4 * Math.abs(Math.sin(s.talk * 16))); mouth = `<rect x="-6" y="${10 - o / 2}" width="12" height="${o}" fill="${INK}"/>`; }
     return {
-      body: `<path d="M-46 120 Q-46 52 0 52 Q46 52 46 120 Z" fill="${c}" stroke="${INK}" stroke-width="3"/>`,
-      head: `<line x1="0" y1="-44" x2="0" y2="-62" stroke="${INK}" stroke-width="3"/>
-             <circle cx="0" cy="-66" r="7" fill="${HI}" stroke="${INK}" stroke-width="3"/>
-             <rect x="-46" y="-44" width="92" height="84" rx="30" fill="${c}" stroke="${INK}" stroke-width="3"/>
-             <rect x="-34" y="-30" width="68" height="54" rx="20" fill="#F4C9B4"/>
-             <circle cx="-24" cy="12" r="5" fill="#E89A7E"/><circle cx="24" cy="12" r="5" fill="#E89A7E"/>
-             ${eyesInk(s.gx, s.up, s.bl, s.happy, 13, -4, 5, 7)}
-             ${mouth(s.talk, s.happy, 14, 8, INK)}`
+      dy: 18, noRotate: true,
+      body: '',
+      head: `<g shape-rendering="crispEdges">
+        <rect x="-44" y="37" width="8" height="17" fill="${c}"/><rect x="-27" y="37" width="8" height="17" fill="${c}"/>
+        <rect x="19" y="37" width="8" height="17" fill="${c}"/><rect x="36" y="37" width="8" height="17" fill="${c}"/>
+        <rect x="-69" y="${-2 + arm}" width="18" height="18" fill="${c}"/><rect x="51" y="${-2 - arm}" width="18" height="18" fill="${c}"/>
+        <rect x="-52" y="-34" width="104" height="70" fill="${c}"/>
+        <rect x="${-35 + px}" y="${ey}" width="9" height="${eh}" fill="#fff"/>
+        <rect x="${26 + px}" y="${ey}" width="9" height="${eh}" fill="#fff"/>
+        ${mouth}
+      </g>`
     };
   },
-  // Codex: boxy terminal head, black shell, white screen, green pixel eyes
+  // Codex: glossy blue-violet scalloped cloud with a white >_ prompt as its face
   (s) => {
-    const shell = '#1F2421', g = '#22B573';
+    const px = s.gx * 5, py = (1 - s.up) * 4;
+    const sy = Math.max(0.12, 1 - s.bl);
+    const uw = s.talk > 0 ? 12 + 10 * Math.abs(Math.sin(s.talk * 14)) : 16;
+    const chevron = s.happy > 0.5
+      ? `<path d="M-24 2 L-15 -8 L-6 2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<g transform="translate(-16,-4) scale(1,${sy})"><path d="M-6 -11 L5 0 L-6 11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    return {
+      dy: 14, body: '',
+      head: `<path d="${CODEX_CLOUD}" fill="url(#codexGrad)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="-14" cy="-30" rx="22" ry="9" fill="#fff" opacity="0.28" transform="rotate(-14 -14 -30)"/>
+        
+        <g transform="translate(${px},${py})">
+          ${chevron}
+          <rect x="${3}" y="${5}" width="${uw}" height="6" rx="3" fill="#fff"/>
+        </g>`
+    };
+  },
+  // Gemini: four-point concave sparkle, multicolour gradient (red top, yellow left, green bottom, blue right)
+  (s) => {
     const px = s.gx * 4, py = (1 - s.up) * 4;
     let eyes;
-    if (s.happy > 0.5) eyes = [-14, 14].map(x => `<path d="M${x - 7} ${2} L${x} ${-6} L${x + 7} ${2}" fill="none" stroke="${g}" stroke-width="4" stroke-linecap="square"/>`).join('');
-    else { const h = Math.max(1.5, 12 * (1 - s.bl) * (1 - (1 - s.up) * 0.3)); eyes = [-14, 14].map(x => `<rect x="${x - 5 + px}" y="${-4 + py - h / 2}" width="10" height="${h}" fill="${g}"/>`).join(''); }
-    let m;
-    if (s.happy > 0.5) m = `<rect x="-10" y="14" width="20" height="5" fill="${g}"/>`;
-    else if (s.talk > 0) { const o = 2 + 4 * Math.abs(Math.sin(s.talk * 16)); m = `<rect x="-8" y="${16 - o / 2}" width="16" height="${o}" fill="${g}"/>`; }
-    else m = `<text x="-11" y="21" font-size="13" font-weight="700" fill="${g}" font-family="Menlo, monospace">&gt;_</text>`;
+    if (s.happy > 0.5) eyes = [-9, 9].map(x => `<path d="M${x - 5} ${2} Q${x} ${-5} ${x + 5} ${2}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('');
+    else { const r = Math.max(0.8, 5.5 * (1 - s.bl)); eyes = [-9, 9].map(x => `<ellipse cx="${x + px}" cy="${-1 + py}" rx="3.6" ry="${r}" fill="${INK}"/>` + (s.bl < 0.5 ? `<circle cx="${x + px + 1.2}" cy="${-3 + py}" r="1.3" fill="#fff"/>` : '')).join(''); }
+    const m = s.talk > 0 ? `<ellipse cx="${px}" cy="${11 + py}" rx="3.5" ry="${1.5 + 2.5 * Math.abs(Math.sin(s.talk * 16))}" fill="${INK}"/>`
+      : `<path d="M${-4 + px} ${10 + py} Q${px} ${14 + py} ${4 + px} ${10 + py}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
     return {
-      body: `<rect x="-44" y="52" width="88" height="70" rx="10" fill="${shell}" stroke="${INK}" stroke-width="3"/>
-             <rect x="-30" y="62" width="60" height="6" rx="3" fill="#3B423E"/>`,
-      head: `<rect x="-12" y="-56" width="24" height="10" rx="3" fill="${shell}" stroke="${INK}" stroke-width="3"/>
-             <rect x="-48" y="-46" width="96" height="84" rx="12" fill="${shell}" stroke="${INK}" stroke-width="3"/>
-             <rect x="-38" y="-36" width="76" height="62" rx="6" fill="#FAFAF7"/>
-             <rect x="-38" y="-36" width="76" height="62" rx="6" fill="#0F1311" opacity="0.92"/>
-             ${eyes}${m}
-             <circle cx="36" cy="32" r="2.5" fill="${g}"/>`
+      dy: 8, body: '',
+      head: `<g clip-path="url(#gemClip)">
+          <rect x="-62" y="-62" width="124" height="124" fill="#3D8BF5"/>
+          <circle cx="0" cy="-44" r="44" fill="url(#gRed)"/>
+          <circle cx="-44" cy="0" r="42" fill="url(#gYellow)"/>
+          <circle cx="0" cy="46" r="44" fill="url(#gGreen)"/>
+          <circle cx="10" cy="4" r="22" fill="#3D8BF5" opacity="0.5"/>
+        </g>
+        <path d="${GEM_STAR}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+        ${eyes}${m}`
     };
   },
-  // Gemini: round blob with blue-violet gradient, twin antenna buds
-  (s) => ({
-    body: `<path d="M-44 122 Q-48 56 0 54 Q48 56 44 122 Z" fill="url(#gemGrad)" stroke="${INK}" stroke-width="3"/>`,
-    head: `<path d="M-18 -40 Q-24 -56 -30 -62" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-           <path d="M18 -40 Q24 -56 30 -62" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-           <circle cx="-31" cy="-64" r="6" fill="#7DA2FF" stroke="${INK}" stroke-width="3"/>
-           <circle cx="31" cy="-64" r="6" fill="#B794F6" stroke="${INK}" stroke-width="3"/>
-           <ellipse cx="0" cy="-2" rx="50" ry="44" fill="url(#gemGrad)" stroke="${INK}" stroke-width="3"/>
-           <ellipse cx="0" cy="2" rx="36" ry="28" fill="#EEF0FF"/>
-           ${eyesInk(s.gx, s.up, s.bl, s.happy, 13, -2, 5, 7)}
-           ${mouth(s.talk, s.happy, 15, 7, INK)}`
-  }),
-  // Grok: angular hex head, black with silver rim and a visor bar eye
+  // Grok: glossy black sphere; its two white slanted highlights act as eyes
   (s) => {
-    const px = s.gx * 8, py = (1 - s.up) * 4;
-    let eye;
-    if (s.happy > 0.5) eye = `<path d="M-22 -2 Q-14 -10 -6 -2 M6 -2 Q14 -10 22 -2" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>`;
-    else { const h = Math.max(1.5, 8 * (1 - s.bl)); eye = `<rect x="${-20 + px}" y="${-4 + py - h / 2}" width="40" height="${h}" rx="${h / 2}" fill="#FFFFFF"/>`; }
-    let m;
-    if (s.talk > 0) { const o = 1.5 + 3.5 * Math.abs(Math.sin(s.talk * 16)); m = `<rect x="-9" y="${20 - o / 2}" width="18" height="${o}" rx="1.5" fill="#C9CED4"/>`; }
-    else if (s.happy > 0.5) m = `<path d="M-10 17 Q0 25 10 17" fill="none" stroke="#C9CED4" stroke-width="3" stroke-linecap="round"/>`;
-    else m = `<line x1="-8" y1="20" x2="8" y2="20" stroke="#C9CED4" stroke-width="3" stroke-linecap="round"/>`;
+    const ox = s.gx > 0 ? s.gx * 5 : s.gx * 16, oy = (1 - s.up) * 12;
+    let eyes;
+    if (s.happy > 0.5) eyes = `<path d="M${2} -18 Q8 -26 14 -18 M22 -20 Q28 -28 34 -20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+    else {
+      const ry = Math.max(1.2, 9 * (1 - s.bl));
+      eyes = [[9, -20], [29, -23]].map(([x, y]) => `<ellipse cx="${x + ox}" cy="${y + oy}" rx="3.6" ry="${ry}" fill="#fff" transform="rotate(-24 ${x + ox} ${y + oy})"/>`).join('');
+    }
     return {
-      body: `<path d="M-42 122 L-46 66 L-28 52 L28 52 L46 66 L42 122 Z" fill="#2B2D31" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-             <path d="M-14 58 L0 72 L14 58" fill="none" stroke="url(#grokRim)" stroke-width="3"/>`,
-      head: `<path d="M-6 -48 L-2 -64 L6 -64 L4 -48" fill="url(#grokRim)" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-             <path d="M-26 -48 L26 -48 L50 -6 L26 38 L-26 38 L-50 -6 Z" fill="#2B2D31" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-             <path d="M-22 -40 L22 -40 L40 -6 L22 30 L-22 30 L-40 -6 Z" fill="none" stroke="url(#grokRim)" stroke-width="3" stroke-linejoin="round"/>
-             <rect x="-34" y="-14" width="68" height="20" rx="10" fill="#0B0C0E"/>
-             ${eye}${m}`
+      dy: 20, body: '',
+      head: `<circle cx="0" cy="0" r="46" fill="#0B0B0C" stroke="${INK}" stroke-width="3"/>
+        <ellipse cx="-18" cy="24" rx="20" ry="10" fill="#1A1B1E" opacity="0.6" transform="rotate(-30 -18 24)"/>
+        ${eyes}`
     };
   },
-  // Muse: magenta bean with a curly antenna and a little beret
+  // Muse: fluffy cream plush with pale round face, dot eyes, rosy cheeks, grey over-ear headphones
   (s) => {
-    const c = '#D6338A';
+    const px = s.gx * 4, py = (1 - s.up) * 3;
+    let eyes;
+    if (s.happy > 0.5) eyes = [-11, 11].map(x => `<path d="M${x - 4} ${-1} Q${x} ${-6} ${x + 4} ${-1}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`).join('');
+    else { const r = Math.max(0.6, 3.6 * (1 - s.bl)); eyes = [-11, 11].map(x => `<ellipse cx="${x + px}" cy="${-3 + py}" rx="3.4" ry="${r}" fill="${INK}"/>`).join(''); }
+    const m = s.talk > 0 ? `<ellipse cx="${px}" cy="${9 + py}" rx="3.5" ry="${1.5 + 2.5 * Math.abs(Math.sin(s.talk * 16))}" fill="#7A3B3B"/>`
+      : `<path d="M${-4 + px} ${7 + py} Q${px} ${11 + py} ${4 + px} ${7 + py}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
     return {
-      body: `<path d="M-42 122 Q-44 58 0 54 Q44 58 42 122 Z" fill="${c}" stroke="${INK}" stroke-width="3"/>
-             <circle cx="0" cy="76" r="5" fill="${HI}" stroke="${INK}" stroke-width="2.5"/>`,
-      head: `<path d="M10 -50 C14 -64 30 -60 26 -70 C22 -78 12 -74 16 -68" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-             <path d="M-40 -6 C-42 -40 -20 -50 0 -50 C24 -50 42 -38 40 -4 C40 26 24 40 0 40 C-24 40 -40 24 -40 -6 Z" fill="${c}" stroke="${INK}" stroke-width="3"/>
-             <path d="M-34 -30 Q-10 -62 22 -42 Q-4 -40 -34 -30 Z" fill="#7A1C55" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-             <ellipse cx="0" cy="2" rx="28" ry="24" fill="#FBD3E6"/>
-             ${eyesInk(s.gx, s.up, s.bl, s.happy, 11, -2, 4.5, 6.5)}
-             ${mouth(s.talk, s.happy, 13, 7, INK)}`
+      dy: 14, rotScale: 0.6, body: '',
+      head: `<path d="${MUSE_FUR}" fill="#E9DCC4" stroke="#B9A684" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M-34 -36 q4 -6 9 -2 M22 -44 q5 -5 9 0 M-42 10 q3 -6 8 -3 M36 22 q4 -5 8 -1 M-30 48 q4 -6 9 -2 M14 56 q4 -5 9 -1" fill="none" stroke="#F7EFDF" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="0" cy="2" rx="31" ry="27" fill="#F6EFE6" stroke="#D9C9AE" stroke-width="2"/>
+        <ellipse cx="-19" cy="9" rx="6" ry="4" fill="#F2B9B4" opacity="0.8"/>
+        <ellipse cx="19" cy="9" rx="6" ry="4" fill="#F2B9B4" opacity="0.8"/>
+        ${eyes}${m}
+        <path d="M-50 -6 C-50 -76 50 -76 50 -6" fill="none" stroke="#8F9194" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-50 -6 C-50 -76 50 -76 50 -6" fill="none" stroke="#B7B9BC" stroke-width="3" stroke-linecap="round"/>
+        <rect x="-62" y="-24" width="22" height="40" rx="10" fill="#A3A5A8" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="-56" y="-18" width="12" height="28" rx="6" fill="#DCD3C3"/>
+        <rect x="40" y="-24" width="22" height="40" rx="10" fill="#A3A5A8" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="44" y="-18" width="12" height="28" rx="6" fill="#DCD3C3"/>`
     };
   }
 ];
 
+document.getElementById('gemClipPath').setAttribute('d', GEM_STAR);
 // ---------- scene pieces ----------
 function laptop(x, i) {
   // lid seen from behind
@@ -178,10 +224,12 @@ function laptop(x, i) {
   </g>`;
 }
 function hands(x, typing, t, i) {
+  if (i === 0) return ''; // Claude types with its own stub arms
   const ph = i * 1.3;
   const a = typing * 3 * Math.sin(2 * Math.PI * 5 * t + ph);
   const b = typing * 3 * Math.sin(2 * Math.PI * 5 * t + ph + Math.PI);
-  const col = ['#D97757', '#1F2421', '#6A74EC', '#2B2D31', '#D6338A'][i];
+  if (i === 4) return [[x - 58, a], [x + 58, b]].map(([hx, o]) => `<g transform="translate(${hx},${325 + o})"><path d="${MUSE_HAND}" fill="#E9DCC4" stroke="#B4A07E" stroke-width="2.5"/></g>`).join('');
+  const col = ['', '#5A6EF2', '#3D8BF5', '#0B0B0C'][i];
   return `<ellipse cx="${x - 60}" cy="${326 + a}" rx="10" ry="8" fill="${col}" stroke="${INK}" stroke-width="3"/>
           <ellipse cx="${x + 60}" cy="${326 + b}" rx="10" ry="8" fill="${col}" stroke="${INK}" stroke-width="3"/>`;
 }
@@ -285,9 +333,11 @@ function render(t) {
     const typing = 1 - g.up;
     const hopY = ch > 0 ? -Math.abs(Math.sin((t - 8.4) * Math.PI / 0.37)) * 9 * ch : 0;
     const bob = typing * 1.2 * Math.sin(2 * Math.PI * 2 * t + i);
-    const st = { gx: g.gx, up: g.up, bl: blink(i, t), happy, talk: talk >= 0 && talk < SPEAK_DUR - 0.25 ? talk + 0.01 : 0 };
+    const st = { gx: g.gx, up: g.up, bl: blink(i, t), happy, typeArm: typing * 3 * Math.sin(2 * Math.PI * 5 * t), talk: talk >= 0 && talk < SPEAK_DUR - 0.25 ? talk + 0.01 : 0 };
     const parts = BOTS[i](st);
-    const headX = g.gx * 7, headY = (1 - g.up) * 7, rot = g.gx * 6;
+    const talkBob = st.talk > 0 ? -2.5 * Math.abs(Math.sin(st.talk * 8)) : 0;
+    const headX = g.gx * 7, headY = (1 - g.up) * 7 + (parts.dy || 0) + talkBob;
+    const rot = parts.noRotate ? 0 : g.gx * 6 * (parts.rotScale || 1);
     s += `<g transform="translate(${XS[i]},${hopY + bob})">
             <g transform="translate(0,190)">${parts.body}</g>
             <g transform="translate(${headX},${190 + headY}) rotate(${rot})">${parts.head}</g>
